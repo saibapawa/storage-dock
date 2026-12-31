@@ -19,5 +19,7 @@ cat > $APP/Contents/Info.plist <<PL
 <key>LSUIElement</key><true/>
 </dict></plist>
 PL
-codesign --force --sign - $APP
+# The hardened runtime stops other programs loading code into the app and borrowing its Full Disk Access.
+codesign --force --options runtime --sign - $APP
+codesign -dv $APP 2>&1 | grep -q 'flags=.*runtime' || { echo "The hardened runtime isn't on."; exit 1; }
 echo "Built $(pwd)/$APP"
